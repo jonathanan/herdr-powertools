@@ -49,7 +49,8 @@ async function where(link, source, rest) {
   if (p.startsWith("/")) return p;
   if (p === "~" || p.startsWith("~/")) {
     const home = await remoteHome(source.machine);
-    return home ? home + p.slice(1) : null;
+    if (home === null) return null;
+    return p === "~" ? home || "/" : home + p.slice(1);
   }
   if (p.startsWith("~")) return null; // `~user`: not resolved
   if (!source.cwd) return null;
@@ -62,8 +63,9 @@ async function remoteHome(machine) {
   if (homes.has(machine)) return homes.get(machine);
   try {
     const r = await exec("sh", ["-c", 'printf %s "$HOME"'], { on: machine, timeout: CHECK_FOR });
-    const home = r.code === 0 ? r.stdout.replace(/\/+$/, "") : "";
-    if (!home.startsWith("/")) return null;
+    if (r.code !== 0 || !r.stdout.startsWith("/")) return null;
+    // Without its trailing slash, so `/` becomes "" and `~/x` joins to `/x`.
+    const home = r.stdout.replace(/\/+$/, "");
     homes.set(machine, home);
     return home;
   } catch {
