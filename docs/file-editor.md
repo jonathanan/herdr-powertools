@@ -55,6 +55,8 @@ Media previews run on the macOS or Linux desktop for both local and SSH files. C
 
 A file on another machine is edited the same way. It is saved by a short shell script that Herdr runs there, sent along with every save: nothing is installed on that machine, which only needs `sh`. The file keeps its permissions, and a save is refused when the file changed there meanwhile.
 
+In a remote terminal, Cmd-click `~/.zshrc` to open the file in that machine’s home folder. Line and column numbers work too, as in `~/src/app.ts:42:7`. Paths to another user’s home such as `~user/file` are unsupported.
+
 The keys are in `keys.json` under `mod:file-editor`, so they count only while the keyboard is in the editor. Cmd+F, Ctrl+W, Cmd+W, Cmd+\\, Cmd+Alt+\\ and both preview shortcuts are also under `mod:file-editor > Input`. The editor installs those bindings at the same depth as Herdr’s native text bindings so they work while you’re typing. There, Cmd+B, Cmd+D, Cmd+Shift+D and Cmd+/ do the above instead of what they do elsewhere (the sidebar, splitting a pane, help), and Cmd+Z undoes text instead of the last file action. `file-editor.wrap`, `file-editor.split-down`, `file-editor.rotate` and `file-editor.preview-aside` are not bound; they are in the command palette.
 
 ---

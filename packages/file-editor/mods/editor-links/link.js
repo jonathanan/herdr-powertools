@@ -48,6 +48,7 @@ async function where(link, source, rest) {
   }
   if (p.startsWith("/")) return p;
   if (p === "~" || p.startsWith("~/")) {
+    if (BINARY.test(p)) return null; // Skip the remote lookup for files the editor can't open.
     const home = await remoteHome(source.machine);
     if (home === null) return null;
     return p === "~" ? home || "/" : home + p.slice(1);
@@ -57,17 +58,12 @@ async function where(link, source, rest) {
   return `${source.cwd.replace(/\/+$/, "")}/${p.replace(/^\.\//, "")}`;
 }
 
-// Only successful answers are kept, so an unreachable machine is asked again on the next click.
-const homes = new Map();
 async function remoteHome(machine) {
-  if (homes.has(machine)) return homes.get(machine);
   try {
     const r = await exec("sh", ["-c", 'printf %s "$HOME"'], { on: machine, timeout: CHECK_FOR });
     if (r.code !== 0 || !r.stdout.startsWith("/")) return null;
     // Without its trailing slash, so `/` becomes "" and `~/x` joins to `/x`.
-    const home = r.stdout.replace(/\/+$/, "");
-    homes.set(machine, home);
-    return home;
+    return r.stdout.replace(/\/+$/, "");
   } catch {
     return null;
   }
